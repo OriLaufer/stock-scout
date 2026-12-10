@@ -39,8 +39,10 @@ import scanner   # reuse the exact level logic — one source of truth
 SUPABASE_URL = os.environ["SUPABASE_URL"]
 SUPABASE_KEY = os.environ["SUPABASE_SECRET_KEY"]
 RESEND_API_KEY = os.environ["RESEND_API_KEY"]
-TO_EMAILS = [e.strip() for e in os.environ.get("WATCH_EMAIL",
-                os.environ.get("BOSS_EMAIL", "")).split(",") if e.strip()]
+# GitHub Actions passes an unset secret as an empty string, not as "missing",
+# so os.environ.get("WATCH_EMAIL", default) never fell back. Use `or` instead.
+TO_EMAILS = [e.strip() for e in (os.environ.get("WATCH_EMAIL") or
+                os.environ.get("BOSS_EMAIL") or "").split(",") if e.strip()]
 DASHBOARD_URL = os.environ.get("DASHBOARD_URL", "https://stock-scout-phi.vercel.app")
 
 supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
